@@ -54,10 +54,10 @@ def build_model(num_classes=4, imgsz=640, pretrained=True):
 
 
 @torch.no_grad()
-def predict_coco(model, ann_file, img_dir, dev, batch=8):
+def predict_coco(model, ann_file, img_dir, dev, batch=8, workers=0):
     model.eval()
     ds = CocoDetDataset(ann_file, img_dir)
-    loader = torch.utils.data.DataLoader(ds, batch_size=batch, num_workers=2, collate_fn=collate)
+    loader = torch.utils.data.DataLoader(ds, batch_size=batch, num_workers=workers, collate_fn=collate)
     dets = []
     for imgs, targets in loader:
         outs = model([i.to(dev) for i in imgs])
