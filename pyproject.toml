@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "detbench"
+version = "0.1.0"
+description = "Compare object detectors on RDD2022 road damage with one shared COCO evaluator"
+readme = "README.md"
+license = { text = "AGPL-3.0-only" }
+authors = [{ name = "Amir Nazhan" }]
+requires-python = ">=3.10"
+dependencies = ["numpy", "pillow", "pycocotools>=2.0.7", "matplotlib"]
+
+[project.optional-dependencies]
+train = ["torch", "torchvision", "ultralytics"]
+dev = ["pytest", "ruff"]
+
+[project.scripts]
+detbench = "detbench.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
