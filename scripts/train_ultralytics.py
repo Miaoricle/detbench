@@ -20,6 +20,7 @@ def main():
     p.add_argument("--batch", type=int, default=16)
     p.add_argument("--imgsz", type=int, default=640)
     p.add_argument("--name")
+    p.add_argument("--workers", type=int, default=2, help="more than 2 swaps on a 16 GB laptop")
     p.add_argument("--fraction", type=float, default=1.0, help="train on a subset (smoke tests)")
     a = p.parse_args()
 
@@ -31,12 +32,12 @@ def main():
         epochs=a.epochs,
         batch=a.batch,
         imgsz=a.imgsz,
-        project="runs",
+        project=str(Path("runs").resolve()),  # relative paths get nested under runs/detect/
         name=name,
         exist_ok=True,
         seed=0,
         deterministic=True,
-        workers=4,
+        workers=a.workers,
         patience=30,
         plots=True,
         fraction=a.fraction,

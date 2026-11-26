@@ -30,6 +30,7 @@ def main():
     p.add_argument("--lr", type=float, default=0.02)
     p.add_argument("--imgsz", type=int, default=640)
     p.add_argument("--name", default="frcnn_mbv3")
+    p.add_argument("--workers", type=int, default=2)
     a = p.parse_args()
 
     torch.manual_seed(0)
@@ -41,7 +42,12 @@ def main():
 
     train_ds = CocoDetDataset(data / "coco/train.json", data / "images/train", train=True)
     loader = torch.utils.data.DataLoader(
-        train_ds, batch_size=a.batch, shuffle=True, num_workers=4, collate_fn=collate, persistent_workers=True
+        train_ds,
+        batch_size=a.batch,
+        shuffle=True,
+        num_workers=a.workers,
+        collate_fn=collate,
+        persistent_workers=a.workers > 0,
     )
     model = build_model(num_classes=4, imgsz=a.imgsz, pretrained=True).to(dev)
 
@@ -61,7 +67,7 @@ def main():
         total = 0.0
         for imgs, targets in loader:
             imgs = [i.to(dev) for i in imgs]
-            targets = [{k: v.to(dev) for k, v in t.items()} for t in targets]
+            targets = [{k: v.to(dev) for k, v in t.items() if torch.is_tensor(v)} for t in targets]
             with torch.autocast(dev.type, enabled=dev.type == "cuda"):
                 loss = sum(model(imgs, targets).values())
             opt.zero_grad(set_to_none=True)
