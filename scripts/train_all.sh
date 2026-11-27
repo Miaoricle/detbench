@@ -12,6 +12,14 @@ mkdir -p runs
 
 log() { echo "[$(date '+%F %T')] $*"; }
 
+# Windows laptops with Modern Standby suspend background work once the screen
+# turns off, even when "sleep: never" is set. Hold a system-required power
+# request for as long as this script runs.
+if [ -r "/proc/$$/winpid" ] && command -v powershell >/dev/null; then
+  powershell -NoProfile -ExecutionPolicy Bypass -File scripts/keep_awake.ps1 -WatchPid "$(cat /proc/$$/winpid)" &
+  log "keep-awake on"
+fi
+
 ultra() { # name weights epochs batch
   local name=$1 weights=$2 epochs=$3 batch=$4
   if [ -f "runs/$name/train_meta.json" ]; then log "skip $name (done)"; return; fi
