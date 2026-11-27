@@ -64,22 +64,35 @@ def main():
     t0 = time.time()
     for epoch in range(a.epochs):
         model.train()
-        total = 0.0
+        total, finite, skipped = 0.0, 0, 0
         for imgs, targets in loader:
             imgs = [i.to(dev) for i in imgs]
             targets = [{k: v.to(dev) for k, v in t.items() if torch.is_tensor(v)} for t in targets]
             with torch.autocast(dev.type, enabled=dev.type == "cuda"):
                 loss = sum(model(imgs, targets).values())
+            sched.step()
+            if not torch.isfinite(loss):
+                # fp16 overflow: skip the batch instead of letting one NaN poison the epoch
+                skipped += 1
+                continue
             opt.zero_grad(set_to_none=True)
             scaler.scale(loss).backward()
             scaler.step(opt)
             scaler.update()
-            sched.step()
             total += loss.item()
+            finite += 1
 
         dets = predict_coco(model, data / "coco/val.json", data / "images/val", dev)
         val = evaluate(data / "coco/val.json", dets)
-        log.append({"epoch": epoch + 1, "loss": total / len(loader), "val_map": val["map"], "val_map50": val["map50"]})
+        log.append(
+            {
+                "epoch": epoch + 1,
+                "loss": total / max(finite, 1),
+                "skipped_nonfinite": skipped,
+                "val_map": val["map"],
+                "val_map50": val["map50"],
+            }
+        )
         print(json.dumps(log[-1]), flush=True)
         if (val["map"] or 0) > best:
             best = val["map"] or 0
