@@ -1,0 +1,96 @@
+{
+ "model": "Faster R-CNN MBv3",
+ "weights": "runs/frcnn_mbv3/weights/best.pt",
+ "params_m": 18.95,
+ "split": "test",
+ "imgsz": 640,
+ "train": {
+  "model": "fasterrcnn_mobilenet_v3_large_fpn",
+  "epochs": 24,
+  "batch": 4,
+  "imgsz": 640,
+  "train_hours": 1.69
+ },
+ "metrics": {
+  "map": 0.1014,
+  "map50": 0.2828,
+  "map75": 0.0507,
+  "map_small": 0.0132,
+  "map_medium": 0.0518,
+  "map_large": 0.1274,
+  "per_class": {
+   "D00": {
+    "ap": 0.079,
+    "ap50": 0.2422
+   },
+   "D10": {
+    "ap": 0.0004,
+    "ap50": 0.002
+   },
+   "D20": {
+    "ap": 0.2219,
+    "ap50": 0.5641
+   },
+   "D40": {
+    "ap": 0.1043,
+    "ap50": 0.323
+   }
+  },
+  "num_detections": 11866
+ },
+ "errors": {
+  "D00": {
+   "tp": 89,
+   "duplicate": 0,
+   "wrong_class": 10,
+   "localisation": 41,
+   "background": 88,
+   "missed": 167
+  },
+  "D10": {
+   "tp": 0,
+   "duplicate": 0,
+   "wrong_class": 0,
+   "localisation": 0,
+   "background": 1,
+   "missed": 10
+  },
+  "D20": {
+   "tp": 188,
+   "duplicate": 1,
+   "wrong_class": 10,
+   "localisation": 55,
+   "background": 57,
+   "missed": 126
+  },
+  "D40": {
+   "tp": 197,
+   "duplicate": 6,
+   "wrong_class": 6,
+   "localisation": 157,
+   "background": 104,
+   "missed": 302
+  }
+ },
+ "latency": {
+  "gpu": {
+   "runs": 200,
+   "mean_ms": 26.366,
+   "p50_ms": 24.607,
+   "p95_ms": 38.854,
+   "fps_p50": 40.64
+  },
+  "cpu": {
+   "runs": 30,
+   "mean_ms": 114.044,
+   "p50_ms": 113.278,
+   "p95_ms": 123.66,
+   "fps_p50": 8.83
+  }
+ },
+ "hardware": {
+  "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "cpu": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+  "torch": "2.6.0+cu124"
+ }
+}

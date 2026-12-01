@@ -13,5 +13,5 @@ Damage Dataset released through CRDDC'2022.
   Geoscience Data Journal, 2024. arXiv:2209.08538.
 
 This repository does not redistribute the dataset. Example images under
-`results/` are crops of RDD2022 images with model predictions drawn on them and
+`docs/examples/` are downscaled RDD2022 images with model predictions drawn on them and
 are shared under the same CC BY-SA 4.0 licence.
