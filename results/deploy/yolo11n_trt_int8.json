@@ -1,0 +1,42 @@
+{
+ "key": "trt_int8",
+ "variant": "TensorRT INT8",
+ "device": "gpu",
+ "file": "runs\\deploy\\yolo11n_int8.engine",
+ "size_mb": 5.66,
+ "map": 0.1157,
+ "map50": 0.3135,
+ "per_class": {
+  "D00": {
+   "ap": 0.1066,
+   "ap50": 0.2873
+  },
+  "D10": {
+   "ap": 0.0035,
+   "ap50": 0.0147
+  },
+  "D20": {
+   "ap": 0.2017,
+   "ap50": 0.5082
+  },
+  "D40": {
+   "ap": 0.1508,
+   "ap50": 0.4437
+  }
+ },
+ "p50_ms": 5.602,
+ "latency": {
+  "runs": 300,
+  "mean_ms": 5.801,
+  "p50_ms": 5.602,
+  "p95_ms": 7.535,
+  "fps_p50": 178.52
+ },
+ "versions": {
+  "torch": "2.6.0+cu124",
+  "ultralytics": "8.4.218",
+  "onnxruntime-gpu": "1.23.2",
+  "tensorrt-cu12": "10.16.1.11",
+  "openvino": "2026.5.0"
+ }
+}

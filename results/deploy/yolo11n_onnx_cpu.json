@@ -1,0 +1,42 @@
+{
+ "key": "onnx_cpu",
+ "variant": "ONNX Runtime FP32",
+ "device": "cpu",
+ "file": "runs\\deploy\\yolo11n_fp32.onnx",
+ "size_mb": 10.67,
+ "map": 0.1374,
+ "map50": 0.3542,
+ "per_class": {
+  "D00": {
+   "ap": 0.1225,
+   "ap50": 0.3373
+  },
+  "D10": {
+   "ap": 0.0086,
+   "ap50": 0.0267
+  },
+  "D20": {
+   "ap": 0.2471,
+   "ap50": 0.5869
+  },
+  "D40": {
+   "ap": 0.1713,
+   "ap50": 0.4659
+  }
+ },
+ "p50_ms": 41.793,
+ "latency": {
+  "runs": 50,
+  "mean_ms": 41.237,
+  "p50_ms": 41.793,
+  "p95_ms": 44.301,
+  "fps_p50": 23.93
+ },
+ "versions": {
+  "torch": "2.6.0+cu124",
+  "ultralytics": "8.4.218",
+  "onnxruntime-gpu": "1.23.2",
+  "tensorrt-cu12": "10.16.1.11",
+  "openvino": "2026.5.0"
+ }
+}

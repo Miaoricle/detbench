@@ -1,0 +1,42 @@
+{
+ "key": "trt_fp16",
+ "variant": "TensorRT FP16",
+ "device": "gpu",
+ "file": "runs\\deploy\\yolo11n_fp16.engine",
+ "size_mb": 8.87,
+ "map": 0.1373,
+ "map50": 0.3544,
+ "per_class": {
+  "D00": {
+   "ap": 0.1218,
+   "ap50": 0.3378
+  },
+  "D10": {
+   "ap": 0.0086,
+   "ap50": 0.0268
+  },
+  "D20": {
+   "ap": 0.2474,
+   "ap50": 0.5869
+  },
+  "D40": {
+   "ap": 0.1713,
+   "ap50": 0.466
+  }
+ },
+ "p50_ms": 5.523,
+ "latency": {
+  "runs": 300,
+  "mean_ms": 5.632,
+  "p50_ms": 5.523,
+  "p95_ms": 6.399,
+  "fps_p50": 181.05
+ },
+ "versions": {
+  "torch": "2.6.0+cu124",
+  "ultralytics": "8.4.218",
+  "onnxruntime-gpu": "1.23.2",
+  "tensorrt-cu12": "10.16.1.11",
+  "openvino": "2026.5.0"
+ }
+}

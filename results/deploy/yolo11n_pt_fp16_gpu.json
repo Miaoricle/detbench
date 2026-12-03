@@ -1,0 +1,42 @@
+{
+ "key": "pt_fp16_gpu",
+ "variant": "PyTorch FP16",
+ "device": "gpu",
+ "file": "runs\\yolo11n\\weights\\best.pt",
+ "size_mb": 5.51,
+ "map": 0.1374,
+ "map50": 0.3548,
+ "per_class": {
+  "D00": {
+   "ap": 0.1224,
+   "ap50": 0.3384
+  },
+  "D10": {
+   "ap": 0.0071,
+   "ap50": 0.0232
+  },
+  "D20": {
+   "ap": 0.2475,
+   "ap50": 0.5906
+  },
+  "D40": {
+   "ap": 0.1727,
+   "ap50": 0.467
+  }
+ },
+ "p50_ms": 11.753,
+ "latency": {
+  "runs": 300,
+  "mean_ms": 11.88,
+  "p50_ms": 11.753,
+  "p95_ms": 13.59,
+  "fps_p50": 85.09
+ },
+ "versions": {
+  "torch": "2.6.0+cu124",
+  "ultralytics": "8.4.218",
+  "onnxruntime-gpu": "1.23.2",
+  "tensorrt-cu12": "10.16.1.11",
+  "openvino": "2026.5.0"
+ }
+}

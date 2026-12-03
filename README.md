@@ -2,7 +2,9 @@
 
 Four object detectors trained on the same road-damage data and scored by the
 same evaluator, on one 4 GB laptop GPU. The question: which detector is worth
-using on this data and hardware, and where do they all fail?
+using on this data and hardware, and where do they all fail? Then: how much
+faster does the winner get when exported to TensorRT, ONNX Runtime and
+OpenVINO, and what does that cost in accuracy?
 
 Dataset: the India subset of [RDD2022](DATA_LICENSE.md), four damage classes
 (D00 longitudinal crack, D10 transverse crack, D20 alligator crack, D40 pothole).
@@ -78,6 +80,45 @@ misses, the most false positives on images without damage, and clean hits.
 | ![](docs/examples/missed_1.jpg) | ![](docs/examples/false_positive_1.jpg) | ![](docs/examples/good_1.jpg) |
 | ![](docs/examples/missed_2.jpg) | ![](docs/examples/false_positive_2.jpg) | ![](docs/examples/good_2.jpg) |
 
+## Deployment: YOLO11n exported
+
+The same trained YOLO11n, exported with Ultralytics to each runtime, scored on
+the same test split by the same evaluator and timed the same way as above. The
+speed-up is against PyTorch FP32 on the same device. INT8 models were
+calibrated on the validation split, so the test images were never seen during
+calibration.
+
+| Variant | Device | File (MB) | mAP50-95 | Δ mAP50-95 | mAP50 | p50 (ms) | Speed-up |
+|---|---|---:|---:|---:|---:|---:|---:|
+| PyTorch FP32 | GPU | 5.5 | 0.138 | – | 0.354 | 11.2 | 1.0x |
+| PyTorch FP16 | GPU | 5.5 | 0.137 | 0.000 | 0.355 | 11.8 | 1.0x |
+| ONNX Runtime FP32 | GPU | 10.7 | 0.138 | 0.000 | 0.354 | 11.1 | 1.0x |
+| **TensorRT FP16** | GPU | 8.9 | 0.137 | 0.000 | 0.354 | **5.5** | **2.0x** |
+| TensorRT INT8 | GPU | 5.7 | 0.116 | -0.022 | 0.314 | 5.6 | 2.0x |
+| PyTorch FP32 | CPU | 5.5 | 0.137 | – | 0.354 | 64.5 | 1.0x |
+| ONNX Runtime FP32 | CPU | 10.7 | 0.137 | 0.000 | 0.354 | 41.8 | 1.5x |
+| OpenVINO FP32 | CPU | 10.8 | 0.137 | 0.000 | 0.354 | 32.9 | 2.0x |
+| **OpenVINO INT8** | CPU | 3.4 | 0.131 | -0.006 | 0.345 | **16.5** | **3.9x** |
+
+- **On the GPU, use TensorRT FP16.** It halves latency with no measurable
+  accuracy change. PyTorch FP16 and ONNX Runtime on CUDA are no faster than
+  plain PyTorch at batch 1.
+- **INT8 does not pay off on this GPU.** TensorRT INT8 is no faster than FP16
+  and loses 0.022 mAP50-95, mostly on cracks (D00 AP50 0.337 to 0.287, D20
+  0.587 to 0.508). My guess is that YOLO11n is small enough that at batch 1
+  the remaining time is mostly pre- and post-processing, not convolutions; I
+  have not profiled it.
+- **INT8 does pay off on the CPU.** OpenVINO INT8 runs at about 60 FPS on a
+  laptop CPU with no GPU, 3.9x faster than PyTorch, for a 0.006 mAP drop and a
+  3.4 MB model. This is the most useful row for a device without a GPU.
+
+All nine were measured back to back in one session, on AC power, with ordinary
+desktop apps open. An earlier run with less free memory gave the same accuracy
+but timings 1.1 to 1.8x slower, and TensorRT FP16 and OpenVINO INT8 speed-ups
+of 2.2x and 4.7x instead of 2.0x and 3.9x. Treat the milliseconds as rough and
+the ranking as the result. Versions: TensorRT 10.16,
+ONNX Runtime GPU 1.23 (CUDA 12), OpenVINO 2026.5, Ultralytics 8.4.
+
 ## Setup
 
 | | YOLO11n | YOLO11s | RT-DETR-L | Faster R-CNN |
@@ -111,8 +152,8 @@ depend on each framework's own validator.
   batches) scored 0.109 instead of 0.101, so differences of about 0.01 mAP
   should not be read as real.
 - Hyperparameters are mostly framework defaults, not tuned per model.
-- Timings are from one laptop, at batch 1, in PyTorch eager mode. TensorRT or
-  ONNX Runtime would change all of them.
+- Timings are from one laptop at batch 1. The four-model comparison uses
+  PyTorch; exported runtimes are measured for YOLO11n only.
 - 1,165 test images from one country. These numbers say nothing about other
   roads or cameras.
 
@@ -122,7 +163,7 @@ Needs Python 3.10+, and a CUDA GPU for training.
 
 ```bash
 python -m venv .venv && .venv/Scripts/activate   # or source .venv/bin/activate
-pip install -e ".[train,dev]"
+pip install -e ".[train,deploy,dev]"
 
 # RDD2022 India: get India.zip from https://doi.org/10.6084/m9.figshare.21431547
 # and unzip it to data/raw/India
@@ -132,6 +173,7 @@ detbench prepare --xmls data/raw/India/train/annotations/xmls \
 bash scripts/train_all.sh 2>&1 | tee -a runs/train_all.log   # trains and benchmarks all four
 detbench report --results results --plot docs/speed_accuracy.png
 python scripts/draw_examples.py --pred runs/preds/YOLO11n_test.json --out docs/examples
+python scripts/deploy_bench.py   # exports YOLO11n to each runtime, then scores and times it
 ```
 
 `train_all.sh` can be re-run after an interruption: finished models are skipped

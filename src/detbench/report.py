@@ -68,3 +68,28 @@ def plot_speed_accuracy(runs: list[dict], out_path: str | Path, device: str = "g
     fig.tight_layout()
     fig.savefig(out_path)
     plt.close(fig)
+
+
+def deploy_table(rows: list[dict]) -> str:
+    """Markdown table for exported variants of one model.
+
+    Each row: {"variant", "device" ("gpu"|"cpu"), "size_mb", "map", "map50", "p50_ms"}.
+    The first row per device is the baseline for the speed-up and mAP change columns.
+    """
+    base = {}
+    for r in rows:
+        base.setdefault(r["device"], r)
+    lines = [
+        "| Variant | Device | File (MB) | mAP50-95 | Δ mAP50-95 | mAP50 | p50 (ms) | Speed-up |",
+        "|---|---|---:|---:|---:|---:|---:|---:|",
+    ]
+    for r in rows:
+        b = base[r["device"]]
+        d = round(r["map"] - b["map"], 3)
+        delta = "–" if r is b else "0.000" if d == 0 else f"{d:+.3f}"
+        speed = f"{b['p50_ms'] / r['p50_ms']:.1f}x" if r is not b else "1.0x"
+        lines.append(
+            f"| {r['variant']} | {r['device'].upper()} | {r['size_mb']:.1f} | {r['map']:.3f} | {delta} "
+            f"| {r['map50']:.3f} | {r['p50_ms']:.1f} | {speed} |"
+        )
+    return "\n".join(lines)

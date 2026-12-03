@@ -1,0 +1,42 @@
+{
+ "key": "ov_int8",
+ "variant": "OpenVINO INT8",
+ "device": "cpu",
+ "file": "runs\\deploy\\yolo11n_int8_int8_openvino_model",
+ "size_mb": 3.42,
+ "map": 0.1312,
+ "map50": 0.3446,
+ "per_class": {
+  "D00": {
+   "ap": 0.1091,
+   "ap50": 0.3064
+  },
+  "D10": {
+   "ap": 0.0067,
+   "ap50": 0.0384
+  },
+  "D20": {
+   "ap": 0.2448,
+   "ap50": 0.5863
+  },
+  "D40": {
+   "ap": 0.1641,
+   "ap50": 0.4474
+  }
+ },
+ "p50_ms": 16.548,
+ "latency": {
+  "runs": 50,
+  "mean_ms": 16.642,
+  "p50_ms": 16.548,
+  "p95_ms": 19.233,
+  "fps_p50": 60.43
+ },
+ "versions": {
+  "torch": "2.6.0+cu124",
+  "ultralytics": "8.4.218",
+  "onnxruntime-gpu": "1.23.2",
+  "tensorrt-cu12": "10.16.1.11",
+  "openvino": "2026.5.0"
+ }
+}

@@ -15,6 +15,7 @@ dependencies = ["numpy", "pillow", "pycocotools>=2.0.7", "matplotlib"]
 
 [project.optional-dependencies]
 train = ["torch", "torchvision", "ultralytics"]
+deploy = ["onnx", "onnxslim", "onnxruntime-gpu<1.24", "tensorrt-cu12>=10.9,<11", "openvino"]
 dev = ["pytest", "ruff"]
 
 [project.scripts]
